@@ -1,0 +1,120 @@
+/* Page styling (copied & adapted from your index) */
+.hero-bg {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+/* ===== Popup / Auth styles ===== */
+
+/* WRAPPER (POPUP WINDOW) */
+.wrapper {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 380px;
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 30px;
+    z-index: 9999;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+}
+
+/* hide wrapper via .hidden (Tailwind style compat) */
+.wrapper.hidden {
+    display: none;
+}
+
+/* FORM BOX */
+.form-box {
+    width: 100%;
+}
+
+/* INPUT BOX */
+.input-box {
+    position: relative;
+    margin: 20px 0;
+}
+
+.input-box input,
+.input-box select {
+    width: 100%;
+    padding: 12px;
+    border-bottom: 2px solid #6d28d9;
+    outline: none;
+    background: transparent;
+}
+
+.input-box label {
+    position: absolute;
+    top: -12px;
+    left: 0;
+    font-size: 0.9em;
+    color: #6d28d9;
+}
+
+.input-box .icon {
+    position: absolute;
+    right: 8px;
+    top: 12px;
+    color: #6d28d9;
+    cursor: pointer;
+}
+
+/* BUTTON */
+.btn {
+    width: 100%;
+    background: #6d28d9;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #5b21b6;
+}
+
+/* CLOSE ICON */
+.icon-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 1.8em;
+    color: #6d28d9;
+    cursor: pointer;
+}
+
+/* SWITCH LINKS */
+.login-register {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.login-register a {
+    color: #6d28d9;
+    cursor: pointer;
+}
+
+/* small screens - make wrapper width responsive */
+@media (max-width: 420px) {
+  .wrapper {
+    width: 92%;
+    padding: 20px;
+  }
+}
+
+/* remember-forgot link (inside login form) */
+.remember-forgot a {
+  color: #6d28d9;
+  text-decoration: underline;
+  font-size: 0.95rem;
+}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Athlete Health Dashboard</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/2ndpage.css') }}">
+</head>
+
+<body class="bg-gray-100 min-h-screen flex justify-center items-center py-8">
+
+  <div class="container mx-auto bg-white rounded-3xl shadow-2xl p-8 relative max-w-7xl">
+    <!-- Navbar -->
+    <nav class="absolute top-4 right-6 flex space-x-4">
+      <a href="/" class="home-link text-blue-700 font-semibold hover:underline">Home</a>
+      <a href="#" id="logoutBtn" class="logout-link text-red-600 font-semibold hover:underline">Logout</a>
+    </nav>
+
+    <!-- Title -->
+    <header class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-blue-800">Smart Athlete Health Dashboard</h1>
+      <p class="text-gray-500 text-lg">Real-Time Monitoring & AI Insights</p>
+      <p class="text-sm text-gray-400 mt-2">Welcome, <span id="username" class="font-semibold">User</span></p>
+    </header>
+
+    <!-- Vital Stats -->
+    <div class="bg-blue-50 rounded-2xl shadow-inner p-6 flex flex-col md:flex-row justify-around items-center mb-6">
+      <div class="flex items-center space-x-3">
+        <div class="p-3 bg-red-100 rounded-full">
+          <svg class="h-8 w-8 text-red-500 pulse" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-gray-700">Heart Rate</h3>
+          <span id="heartRateValue" class="text-2xl font-extrabold text-green-600">-- BPM</span>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 mt-4 md:mt-0">
+        <div class="p-3 bg-orange-100 rounded-full">
+          <svg class="h-8 w-8 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-gray-700">Temperature</h3>
+          <span id="tempValue" class="text-2xl font-extrabold text-orange-600">-- °C</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div class="bg-white p-5 rounded-2xl shadow-lg border border-gray-200 hover:shadow-xl">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Heart Rate Trend</h3>
+        <canvas id="heartRateChart"></canvas>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-lg border border-gray-200 hover:shadow-xl">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Temperature Trend</h3>
+        <canvas id="tempChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="hidden bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-xl shadow-md">
+      <p class="font-bold">⚠️ Health Alert!</p>
+      <p id="alertMessage">Abnormal reading detected.</p>
+    </div>
+
+    <!-- NEW: Abnormal Temperature History -->
+    <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-2xl font-bold text-gray-800">⚠️ High Temperature History</h3>
+        <button id="refreshHistoryBtn" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm transition">
+          Refresh
+        </button>
+      </div>
+      
+      <div id="historyTableContainer" class="overflow-x-auto">
+        <table class="min-w-full bg-white">
+          <thead class="bg-orange-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Date & Time</th>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Temperature</th>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Heart Rate</th>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-gray-200">
+            <tr>
+              <td colspan="4" class="px-6 py-4 text-center text-gray-500">
+                Loading history...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="noHistoryMessage" class="hidden text-center py-8">
+        <span class="text-6xl">✅</span>
+        <p class="text-xl text-gray-600 mt-4">No abnormal temperature readings found!</p>
+        <p class="text-sm text-gray-400">All temperature readings are within normal range.</p>
+      </div>
+    </div>
+
+    <!-- Refresh Button -->
+    <div class="text-center">
+      <button id="refreshButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105 disabled:bg-gray-400 disabled:transform-none">
+        <span id="buttonText">Refresh Data</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="{{ url_for('static', filename='js/2ndpage.js') }}"></script>
+</body>
+</html>
